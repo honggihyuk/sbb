@@ -6,6 +6,36 @@
 
 <th:block layout:fragment="css">
     <style>
+        /* 질문 작성자 정보 */
+        .author-info {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 0;
+            border-top: none;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .author-name {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* 답변 작성자 정보 */
+        .answer-author {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 0;
+            border-top: none;
+            color: #9ca3af;
+            font-size: 12px;
+        }
         .fieldError {
             color: #b02a37;
         }
@@ -30,17 +60,25 @@
             </p>
 
             <!-- 질문 작성자 추가 -->
-            <div class="d-flex justify-content-end">
-                <div class="badge bg-warning text-dark p-2">
-                    <div class="mb-2">
-                        <span th:if="${question.author != null}"
-                              th:text="${question.author.username}">
+            <div class="author-info">
+                <span th:if="${question.author != null}">
+                    <i class="bi bi-person"></i>
+                    <span class="author-name"
+                          th:text="${question.author.username}"></span>
+                 </span>
 
-                        </span>
-                    </div>
-                    <div th:text="${#temporals.format(question.created, 'yyyy-MM-dd | HH:mm')}"></div>
-                </div>
+                <span th:text="${#temporals.format(question.created, 'yyyy-MM-dd HH:mm')}">
+                </span>
+                <span th:if="${question.author != null}">
+                    <i class="bi bi-person"></i>
+                    <span class="author-name"
+                        th:text="${question.author.username}"></span>
+                 </span>
+
+                <span th:text="${#temporals.format(question.created, 'yyyy-MM-dd HH:mm')}">
+                </span>
             </div>
+
 
             <!-- 질문 수정 / 삭제 -->
             <div>
@@ -54,7 +92,9 @@
                     >
                         수정
                     </a>
-                    <a class="btn btn-sm btn-outline-danger"
+                    <a class="delete btn btn-sm btn-outline-danger"
+                       href="javascript:void(0)"
+                       th:data-uri="@{|/question/delete/${question.id}|}"
                        sec:authorize="isAuthenticated()"
                        th:if="${question.author != null and
                        #authentication.getPrincipal().getUsername() == question.author.username}"
@@ -106,21 +146,21 @@
                 </p>
 
                 <!-- 답변자 추가 -->
-                <div class="d-flex justify-content-end">
-                    <div class="badge bg-info text-dark p-2">
-                        <div class="mb-2">
-                        <span th:if="${answer.author != null}"
-                              th:text="${answer.author.username}">
+                <div class="answer-author">
+                    <span th:if="${answer.author != null}">
+                        <i class="bi bi-person"></i>
+                        <span th:text="${answer.author.username}"></span>
+                    </span>
 
-                        </span>
-                        </div>
-                        <div th:text="${#temporals.format(answer.created, 'yyyy-MM-dd | HH:mm')}"></div>
-                    </div>
+                    <span th:text="${#temporals.format(answer.created, 'yyyy-MM-dd HH:mm')}">
+                    </span>
                 </div>
+
                 <!-- 답변 수정 / 삭제 -->
                 <div>
                     <div>
                         <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{|/answer/modify/${answer.id}|}"
                            sec:authorize="isAuthenticated()"
                            th:if="${answer.author != null and
                        #authentication.getPrincipal().getUsername() == answer.author.username}"
@@ -128,7 +168,9 @@
                         >
                             수정
                         </a>
-                        <a class="btn btn-sm btn-outline-danger"
+                        <a class="delete btn btn-sm btn-outline-danger"
+                           href="javascript:void(0)"
+                           th:data-uri="@{|/answer/delete/${answer.id}|}"
                            sec:authorize="isAuthenticated()"
                            th:if="${answer.author != null and
                        #authentication.getPrincipal().getUsername() == answer.author.username}"
@@ -191,4 +233,18 @@
     </div>
 
 </div>
+
+<!-- 개별 페이지 전용 Script 영역 -->
+<th:block layout:fragment="script">
+    <script type="text/javascript">
+        $(function(){
+            $('.delete').click(function() {
+                if(confirm("정말 삭제 할까요?")){
+                    const uri = $(this).data('uri')
+                    window.location.href = uri;
+                }
+            })
+        })
+    </script>
+</th:block>
 </html>
